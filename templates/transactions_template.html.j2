@@ -216,12 +216,12 @@
               : originalText.substring(0, maxLength) + "…";
             
             // Store full text in data-search attribute for filtering purposes.
-            element.attr("data-search", originalText);
+            element.attr("data-search", $("<div>").text(originalText).html());
             
             if (link.length > 0) {
               link.text(truncatedText);
             } else {
-              element.html('<span class="truncated-text">' + truncatedText + '</span>');
+              element.empty().append($("<span>").addClass("truncated-text").text(truncatedText));
             }
 
             // Helper function to insert line breaks for the expanded view.
@@ -235,7 +235,7 @@
                 if (link.length > 0) {
                   link.text(expandedText);
                 } else {
-                  $(this).html('<span class="full-text">' + expandedText + '</span>');
+                  $(this).empty().append($("<span>").addClass("full-text").text(expandedText));
                 }
                 $(this).css("white-space", "pre-line");
               },
@@ -243,7 +243,7 @@
                 if (link.length > 0) {
                   link.text(truncatedText);
                 } else {
-                  $(this).html('<span class="truncated-text">' + truncatedText + '</span>');
+                  $(this).empty().append($("<span>").addClass("truncated-text").text(truncatedText));
                 }
                 $(this).css("white-space", "nowrap");
               }
@@ -292,7 +292,8 @@
                     column.search(val ? "^" + val + "$" : "", true, false).draw();
                   });
                 $.each(uniqueData, function (i, d) {
-                  select.append("<option value='" + d + "'>" + d + "</option>");
+                  let text = new DOMParser().parseFromString(d, "text/html").body.textContent;
+                  select.append($("<option>").val(text).text(text));
                 });
               } else {
                 $("input", column.footer()).on("input", function () {

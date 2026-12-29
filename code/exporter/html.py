@@ -1,6 +1,7 @@
 from .abstract import AbstractExporter
 from code.model.log import Log
 from jinja2 import Environment, FileSystemLoader
+from markupsafe import Markup
 from datetime import datetime
 
 class HtmlExporter(AbstractExporter):
@@ -10,11 +11,11 @@ class HtmlExporter(AbstractExporter):
         filter_info = ""
         timestamp=datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         if self and self.configuration.getToDatetime():
-            filter_info = f"Filtered: {self.configuration.getFromDatetime()} to {self.configuration.getToDatetime()}<br />Created: {timestamp}"
+            filter_info = Markup("Filtered: {} to {}<br />Created: {}").format(self.configuration.getFromDatetime(), self.configuration.getToDatetime(), timestamp)
         elif self.configuration.getFromDatetime():
-            filter_info = f"Filtered: on or after {self.configuration.getFromDatetime()}<br />Created: {timestamp}"
+            filter_info = Markup("Filtered: on or after {}<br />Created: {}").format(self.configuration.getFromDatetime(), timestamp)
         elif self.configuration.getToDatetime():
-            filter_info = f"Filtered: on or before {self.configuration.getToDatetime()}<br />Created: {timestamp} "
+            filter_info = Markup("Filtered: on or before {}<br />Created: {} ").format(self.configuration.getToDatetime(), timestamp)
         
         icon_map = {
             "id": "bi bi-hash me-1",
@@ -30,7 +31,7 @@ class HtmlExporter(AbstractExporter):
             "source": "bi bi-file-earmark-text me-1"
         }
 
-        env = Environment(loader=FileSystemLoader(searchpath="./templates"))
+        env = Environment(loader=FileSystemLoader(searchpath="./templates"), autoescape=True)
         template = env.get_template("transactions_template.html.j2")
         rendered_html = template.render(filter_info=filter_info, transactions=self.transactions_wrapper.getAll(),icon_map=icon_map)
         try:
